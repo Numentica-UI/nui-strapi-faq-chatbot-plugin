@@ -8,15 +8,14 @@ type Props = {
 
 export default function DealCard({ deal }: Props) {
   return (
-    <div className="w-80 overflow-hidden rounded-2xl bg-white shadow-lg">
+    <div className="w-70 h-auto overflow-hidden rounded-2xl bg-white shadow-lg">
       {/* Image */}
-      {deal.image && (
-        <img
-          src={deal.image}
-          alt={`${deal.origin} to ${deal.destination}`}
-          className="h-48 w-full object-cover"
-        />
-      )}
+
+      <img
+        src={"/assert/flight.webp"}
+        alt={`${deal.origin} to ${deal.destination}`}
+        className="h-48 w-full object-cover"
+      />
 
       {/* Content */}
       <div className="p-4 space-y-2">

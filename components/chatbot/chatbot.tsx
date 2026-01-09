@@ -15,25 +15,31 @@ export type Deal = {
 };
 
 export type Message =
-  | { id: string; type: "text"; content: string }
-  | { id: string; type: "deal"; deal: Deal };
-
-type ApiResponse = {
-  answer: string;
-  deal: Deal | null;
-};
+  | {
+      id: string;
+      role: "user" | "assistant";
+      type: "text";
+      content: string;
+    }
+  | {
+      id: string;
+      role: "assistant";
+      type: "deal";
+      deal: Deal;
+    };
 
 export default function Chatbot() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
+  const [context, setContext] = useState<any>(null);
 
   const sendMessage = async (text: string) => {
     if (!text.trim() || loading) return;
 
     setLoading(true);
 
-    // ✅ SHOW USER QUESTION
-    setMessages((prev): Message[] => [
+    // Add user message
+    setMessages((prev) => [
       ...prev,
       {
         id: crypto.randomUUID(),
@@ -49,42 +55,101 @@ export default function Chatbot() {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: text }),
+          body: JSON.stringify({
+            question: text,
+            context, // IMPORTANT
+          }),
         }
       );
 
-      const data = await res.json();
+      if (!res.body) throw new Error("No stream");
 
-      // Assistant answer
-      setMessages((prev): Message[] => [
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let assistantMessageId = crypto.randomUUID();
+
+      // Prepare empty assistant message
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: assistantMessageId,
+          role: "assistant",
+          type: "text",
+          content: "",
+        },
+      ]);
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value);
+        const events = chunk.split("\n\n").filter(Boolean);
+
+        for (const event of events) {
+          if (!event.startsWith("data:")) continue;
+
+          const payload = event.replace("data:", "").trim();
+
+          if (payload === "[DONE]") {
+            setLoading(false);
+            return;
+          }
+
+          let parsed;
+          try {
+            parsed = JSON.parse(payload);
+          } catch {
+            // streamed text chunk
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantMessageId
+                  ? { ...m, content: m.content + payload }
+                  : m
+              )
+            );
+            continue;
+          }
+
+          // CONTEXT UPDATE
+          if (parsed.type === "context") {
+            setContext(parsed.context);
+          }
+
+          // REALTIME DATA (flights/hotels/bookings)
+          if (parsed.type === "realtime_data") {
+            parsed.data.forEach((item: any) => {
+              setMessages((prev) => [
+                ...prev,
+                {
+                  id: crypto.randomUUID(),
+                  role: "assistant",
+                  type: "deal",
+                  deal: item,
+                },
+              ]);
+            });
+          }
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      setMessages((prev) => [
         ...prev,
         {
           id: crypto.randomUUID(),
           role: "assistant",
           type: "text",
-          content: data.answer,
+          content: "Something went wrong. Please try again.",
         },
       ]);
-
-      // Deal
-      if (data.deal !== null) {
-        setMessages((prev): Message[] => [
-          ...prev,
-          {
-            id: crypto.randomUUID(),
-            role: "assistant",
-            type: "deal",
-            deal: data.deal,
-          },
-        ]);
-      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed  w-[500px] h-[550px] rounded-2xl  shadow-2xl flex flex-col">
+    <div className="fixed w-[550px] h-[600px] rounded-2xl shadow-2xl flex flex-col">
       <ChatHeader />
 
       {messages.length === 0 && <SuggestedQuestions onSelect={sendMessage} />}

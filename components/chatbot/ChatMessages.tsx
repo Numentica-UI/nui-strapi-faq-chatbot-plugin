@@ -19,7 +19,6 @@ export default function ChatMessages({ messages, loading }: Props) {
   return (
     <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4 bg-gray-50">
       {messages.map((msg) => {
-        // Deal card
         if (msg.type === "deal") {
           return (
             <div key={msg.id} className="flex justify-start">
@@ -28,7 +27,6 @@ export default function ChatMessages({ messages, loading }: Props) {
           );
         }
 
-        // User message
         if (msg.role === "user") {
           return (
             <div key={msg.id} className="flex justify-end">
@@ -40,18 +38,18 @@ export default function ChatMessages({ messages, loading }: Props) {
           );
         }
 
-        // Assistant message
         return (
           <div key={msg.id} className="flex justify-start">
             <div className="max-w-[70%] bg-white text-sm p-3 rounded-lg shadow-md break-words">
               <span className="font-semibold text-gray-700">Bot: </span>
               {msg.content}
+              {loading && (
+                <div className="text-sm text-gray-400 italic">Typing…</div>
+              )}
             </div>
           </div>
         );
       })}
-
-      {loading && <div className="text-sm text-gray-400 italic">Typing…</div>}
 
       <div ref={endRef} />
     </div>

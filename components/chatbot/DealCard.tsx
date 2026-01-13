@@ -9,29 +9,24 @@ type Props = {
 export default function DealCard({ deal }: Props) {
   return (
     <div className="w-70 h-auto overflow-hidden rounded-2xl bg-white shadow-lg">
-      {/* Image */}
-
       <img
         src={"/assert/flight.webp"}
         alt={`${deal.origin} to ${deal.destination}`}
         className="h-48 w-full object-cover"
       />
-
-      {/* Content */}
       <div className="p-4 space-y-2">
         <h3 className="text-lg font-bold text-blue-900">
           {deal.origin} to {deal.destination}
         </h3>
 
-        {deal.description && (
-          <p className="text-sm text-gray-600">{deal.description}</p>
-        )}
+        {/* {deal.description && (
+          <p className="text-xs text-gray-500">{deal.description}</p>
+        )} */}
 
         <p className="text-xs text-gray-500">
           Price all-in incl. taxes and fees. Terms and Conditions apply.
         </p>
 
-        {/* Price + Button */}
         <div className="flex items-end justify-between pt-2">
           <div>
             <p className="text-xs text-gray-500">One Way fares from</p>

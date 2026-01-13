@@ -31,7 +31,7 @@ export type Message =
 export default function Chatbot() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
-  const [context, setContext] = useState<any>(null);
+  const [conversationId, setConversationId] = useState<string | null>(null);
 
   const sendMessage = async (text: string) => {
     if (!text.trim() || loading) return;
@@ -57,80 +57,44 @@ export default function Chatbot() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             question: text,
-            context, // IMPORTANT
+            conversationId,
           }),
         }
       );
 
-      if (!res.body) throw new Error("No stream");
+      if (!res.ok) {
+        throw new Error("API error");
+      }
 
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let assistantMessageId = crypto.randomUUID();
+      const data = await res.json();
 
-      // Prepare empty assistant message
+      // Save conversationId for follow-ups
+      if (data.conversationId) {
+        setConversationId(data.conversationId);
+      }
+
+      // Assistant text response
       setMessages((prev) => [
         ...prev,
         {
-          id: assistantMessageId,
+          id: crypto.randomUUID(),
           role: "assistant",
           type: "text",
-          content: "",
+          content: data.answer,
         },
       ]);
 
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-
-        const chunk = decoder.decode(value);
-        const events = chunk.split("\n\n").filter(Boolean);
-
-        for (const event of events) {
-          if (!event.startsWith("data:")) continue;
-
-          const payload = event.replace("data:", "").trim();
-
-          if (payload === "[DONE]") {
-            setLoading(false);
-            return;
-          }
-
-          let parsed;
-          try {
-            parsed = JSON.parse(payload);
-          } catch {
-            // streamed text chunk
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantMessageId
-                  ? { ...m, content: m.content + payload }
-                  : m
-              )
-            );
-            continue;
-          }
-
-          // CONTEXT UPDATE
-          if (parsed.type === "context") {
-            setContext(parsed.context);
-          }
-
-          // REALTIME DATA (flights/hotels/bookings)
-          if (parsed.type === "realtime_data") {
-            parsed.data.forEach((item: any) => {
-              setMessages((prev) => [
-                ...prev,
-                {
-                  id: crypto.randomUUID(),
-                  role: "assistant",
-                  type: "deal",
-                  deal: item,
-                },
-              ]);
-            });
-          }
-        }
+      // Deal card (if available)
+      if (data.deal) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            role: "assistant",
+            type: "deal",
+            deal: data.deal,
+          },
+        ]);
       }
     } catch (err) {
       console.error(err);
@@ -149,7 +113,7 @@ export default function Chatbot() {
   };
 
   return (
-    <div className="fixed w-[550px] h-[600px] rounded-2xl shadow-2xl flex flex-col">
+    <div className="fixed w-[550px] h-[600px] rounded-2xl shadow-2xl flex flex-col bg-white">
       <ChatHeader />
 
       {messages.length === 0 && <SuggestedQuestions onSelect={sendMessage} />}

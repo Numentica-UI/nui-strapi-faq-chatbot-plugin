@@ -1,46 +1,36 @@
 import React from "react";
-import { Message } from "../../types/types";
-import { CARD_REGISTRY } from "../../registry/CardRegistry";
+import { Message, CardRegistryItem } from "../../types/types";
 
 type MessageBubbleProps = {
   message: Message;
+  cardRegistry: CardRegistryItem[];
 };
 
-const MessageBubble = ({ message }: MessageBubbleProps) => {
+const MessageBubble = ({ message, cardRegistry }: MessageBubbleProps) => {
   const getCardComponent = (record: any) => {
     const collectionId = record.__collectionUid
       ?.split(".")
       .pop()
       ?.toLowerCase();
-    const match = CARD_REGISTRY.find((item) => item.id === collectionId);
-    return match
-      ? match.component
-      : CARD_REGISTRY.find((i) => i.id === "default")?.component;
+    const match = cardRegistry.find((item) => item.id === collectionId);
+    return match || cardRegistry.find((i) => i.id === "default");
   };
 
-  const CardToRender = message.record ? getCardComponent(message.record) : null;
+  const CardToRender = message.record
+    ? getCardComponent(message.record)?.component
+    : null;
 
   return (
     <div
       className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
     >
       {CardToRender && message.record ? (
-        <div className="flex flex-col gap-2">
-          <CardToRender record={message.record} />
-        </div>
+        <CardToRender record={message.record} />
       ) : (
         <div
-          className={`max-w-[85%] text-sm p-4 shadow-sm break-words transition-all ${
-            message.role === "user"
-              ? "bg-blue-600 text-white rounded-2xl rounded-tr-none"
-              : "bg-white text-gray-800 border border-gray-200 rounded-2xl rounded-tl-none"
-          }`}
+          className={`max-w-[85%] p-4 text-sm ${message.role === "user" ? "bg-blue-600 text-white" : "bg-white border"}`}
         >
-          <p className="font-bold text-[10px] uppercase opacity-60 mb-1">
-            {message.role === "user" ? "You" : "Bot"}
-          </p>
           {message.content}
-          {message.loading && <span className="animate-pulse ml-1">...</span>}
         </div>
       )}
     </div>

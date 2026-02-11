@@ -28,10 +28,15 @@ export type ApiResponse = {
   allowedFields: string[];
 };
 
-export const SUGGESTED_QUESTIONS = [
-  "How do I get a refund?",
-  "Can I Travel with my pet?",
-  "Any deals for Vancouver?",
-  "What is the commuter policy?",
-  "Any deals from Chennai to Coimbatore?",
-];
+
+export type CardRegistryItem = {
+  id: string;
+  component: React.ComponentType<any>;
+};
+
+export type ChatBotProps = {
+  strapiUrl: string;
+  apiKey?: string;
+  cardRegistry: CardRegistryItem[];
+};
+

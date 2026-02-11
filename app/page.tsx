@@ -1,9 +1,23 @@
-import ChatInterface from "../components/chatbot/chatbot";
+"use client";
 
-export default function Home() {
+import ChatBot from "../components/Chatbot/Chatbot";
+
+import DealCard from "../components/Cards/DealCard/DealCard";
+import EmployeeCard from "../components/Cards/EmployeeCard/EmployeeCard";
+import TourCard from "../components/Cards/TourCard/TourCard";
+import GenericCard from "../components/Cards/GenericCard/GenericCard";
+
+const Chat = () => {
+  const cardRegistry = [
+    { id: "deal", component: DealCard },
+    { id: "employee", component: EmployeeCard },
+    { id: "tour", component: TourCard },
+    { id: "default", component: GenericCard },
+  ];
+
   return (
-    <main className="min-h-screen flex items-center justify-center bg-blue-50">
-      <ChatInterface />
-    </main>
+    <ChatBot strapiUrl="http://localhost:1337" cardRegistry={cardRegistry} />
   );
-}
+};
+
+export default Chat;

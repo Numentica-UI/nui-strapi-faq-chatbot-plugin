@@ -3,48 +3,48 @@ import React, { useState, useEffect } from "react";
 type SuggestionsProps = {
   strapiUrl: string;
   onSelectQuestion: (question: string) => void;
+  variant: "floating" | "pills";
 };
 
-const Suggestions = ({ strapiUrl, onSelectQuestion }: SuggestionsProps) => {
+const Suggestions = ({
+  strapiUrl,
+  onSelectQuestion,
+  variant,
+}: SuggestionsProps) => {
   const [questions, setQuestions] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Fetching from your provided endpoint
     fetch(`${strapiUrl}/api/chat-bot/suggested-questions`)
       .then((res) => res.json())
-      .then((data) => {
-        // Accessing the suggestedQuestions array from your JSON structure
-        setQuestions(data.suggestedQuestions || []);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Failed to load suggestions:", err);
-        setLoading(false);
-      });
-  }, []);
+      .then((data) => setQuestions(data.suggestedQuestions || []))
+      .catch(() => {});
+  }, [strapiUrl]);
 
-  if (loading)
+  if (variant === "floating") {
     return (
-      <div className="p-4 text-xs text-gray-400">Loading suggestions...</div>
+      <div className="flex flex-wrap justify-center items-center gap-3 px-4 ">
+        {questions.map((q) => (
+          <button
+            key={q}
+            onClick={() => onSelectQuestion(q)}
+            className="bg-white justify-center border border-gray-100 px-5 py-1.5 rounded-2xl shadow-sm text-xs font-medium text-gray-700 hover:shadow-md transition-all active:scale-95"
+          >
+            {q}
+          </button>
+        ))}
+      </div>
     );
-  if (questions.length === 0) return null;
+  }
 
   return (
-    <div className="p-4 space-y-3 animate-in fade-in duration-700">
-      <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">
-        Suggested Questions
-      </p>
+    <div className="flex gap-2 overflow-x-auto no-scrollbar  justify-center">
       {questions.map((q) => (
         <button
           key={q}
           onClick={() => onSelectQuestion(q)}
-          className="w-full flex items-center justify-between rounded-xl px-4 py-4 text-sm font-medium hover:bg-blue-50 bg-white shadow-sm border border-gray-100 text-gray-800 transition-all hover:border-blue-200 group"
+          className="whitespace-nowrap justify-center border border-gray-200 px-4 py-1.5 rounded-full text-xs text-gray-600 hover:bg-gray-50 transition-colors bg-white"
         >
           {q}
-          <span className="text-blue-500 group-hover:translate-x-1 transition-transform">
-            ›
-          </span>
         </button>
       ))}
     </div>

@@ -16,7 +16,9 @@ const Chat = () => {
   ];
 
   return (
-    <ChatBot strapiUrl="http://localhost:1337" cardRegistry={cardRegistry} />
+    <div className="bg-[#000000] min-h-screen flex items-center justify-center p-4">
+      <ChatBot strapiUrl="http://localhost:1337" cardRegistry={cardRegistry} />
+    </div>
   );
 };
 

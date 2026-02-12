@@ -22,15 +22,19 @@ const MessageBubble = ({ message, cardRegistry }: MessageBubbleProps) => {
 
   return (
     <div
-      className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
+      className={`flex ${message.role === "user" ? "justify-end" : "justify-start"} `}
     >
       {CardToRender && message.record ? (
         <CardToRender record={message.record} />
       ) : (
         <div
-          className={`max-w-[85%] p-4 text-sm ${message.role === "user" ? "bg-blue-600 text-white" : "bg-white border"}`}
+          className={`max-w-[85%] p-4 text-sm rounded-lg ${message.role === "user" ? "bg-blue-600 text-white" : "bg-white border border-gray-200"}`}
         >
-          {message.content}
+          {message.loading && message.role === "assistant" ? (
+            <span className="text-gray-400 italic">Typing…</span>
+          ) : (
+            message.content
+          )}
         </div>
       )}
     </div>

@@ -36,7 +36,39 @@ export type CardRegistryItem = {
 
 export type ChatBotProps = {
   strapiUrl: string;
-  apiKey?: string;
+   theme?: ChatTheme;
   cardRegistry: CardRegistryItem[];
+   title?: string;
 };
+
+export type ChatTheme = {
+  primary?: string;
+  secondary?: string;
+  accent?: string;
+};
+export type ChatInputProps = {
+  input: string;
+  onInputChange: (value: string) => void;
+  onSendMessage: () => void;
+  isLoading: boolean;
+};
+
+export type MessageBubbleProps = {
+
+  message: Message;
+  cardRegistry: CardRegistryItem[];
+  themeStyles?: React.CSSProperties;
+}
+
+export type CustomRecord = {
+  __collectionUid?: string;
+  [key: string]: any;
+}
+
+export type SuggestionsProps = {
+  strapiUrl: string;
+  onSelectQuestion: (question: string) => void;
+  variant: "floating" | "pills";
+};
+
 

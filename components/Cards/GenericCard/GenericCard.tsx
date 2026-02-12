@@ -1,7 +1,12 @@
 import React from "react";
 
-const GenericCard = ({ record }: { record: any }) => {
-  // Filter out meta fields
+const GenericCard = ({
+  record,
+  style,
+}: {
+  record: any;
+  style?: React.CSSProperties;
+}) => {
   const displayFields = Object.entries(record).filter(
     ([key]) =>
       ![
@@ -15,8 +20,14 @@ const GenericCard = ({ record }: { record: any }) => {
   );
 
   return (
-    <div className="w-full max-w-[320px] bg-white border border-gray-200 rounded-2xl shadow-lg p-4">
-      <div className="text-[10px] font-bold text-blue-500 uppercase mb-2">
+    <div
+      style={style}
+      className="w-full max-w-[320px] bg-white border border-gray-200 rounded-2xl shadow-lg p-4"
+    >
+      <div
+        style={{ color: "var(--cb-primary)" }}
+        className="text-[10px] font-bold uppercase mb-2"
+      >
         {record.__collectionUid?.split(".").pop()} Information
       </div>
       <div className="space-y-2">

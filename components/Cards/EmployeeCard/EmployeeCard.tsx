@@ -1,19 +1,37 @@
 import React from "react";
 
-// Using 'export const' + 'export default' for maximum compatibility
-export const EmployeeCard = ({ record }: { record: any }) => {
-  // Format salary to Indian numbering system (e.g., 1,23,456)
+export const EmployeeCard = ({
+  record,
+  style,
+}: {
+  record: any;
+  style?: React.CSSProperties;
+}) => {
   const formattedSalary = new Intl.NumberFormat("en-IN").format(record.salary);
 
   return (
-    <div className="w-full max-w-[320px] rounded-2xl bg-white shadow-md border border-gray-100 p-5 animate-in fade-in slide-in-from-bottom-2 duration-500">
+    <div
+      style={style}
+      className="w-full max-w-[320px] rounded-2xl bg-white shadow-md border border-gray-100 p-5 animate-in fade-in slide-in-from-bottom-2 duration-500"
+    >
       <div className="flex items-center gap-3 mb-4">
-        <div className="h-12 w-12 rounded-full bg-blue-50 flex items-center justify-center text-xl border border-blue-100">
+        <div
+          style={{
+            borderColor: "var(--cb-primary)",
+            color: "var(--cb-primary)",
+          }}
+          className="h-12 w-12 rounded-full bg-gray-50 flex items-center justify-center text-xl border"
+        >
           👤
         </div>
         <div className="overflow-hidden">
           <h3 className="font-bold text-gray-800 truncate">{record.name}</h3>
-          <p className="text-[10px] text-blue-600 truncate">{record.mailId}</p>
+          <p
+            style={{ color: "var(--cb-secondary)" }}
+            className="text-[10px] truncate font-semibold"
+          >
+            {record.mailId}
+          </p>
         </div>
       </div>
 

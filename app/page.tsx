@@ -15,9 +15,20 @@ const Chat = () => {
     { id: "default", component: GenericCard },
   ];
 
+  const customTheme = {
+    primary: "#257de0",
+    secondary: "#257de0",
+    accent: "#257de0",
+  };
+
   return (
     <div className="bg-[#000000] min-h-screen flex items-center justify-center p-4">
-      <ChatBot strapiUrl="http://localhost:1337" cardRegistry={cardRegistry} />
+      <ChatBot
+        strapiUrl="http://localhost:1337"
+        cardRegistry={cardRegistry}
+        theme={customTheme}
+        title="NUI"
+      />
     </div>
   );
 };

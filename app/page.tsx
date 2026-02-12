@@ -27,7 +27,7 @@ const Chat = () => {
         strapiUrl="http://localhost:1337"
         cardRegistry={cardRegistry}
         theme={customTheme}
-        title="NUI"
+        title="NUI AI Assistant"
       />
     </div>
   );

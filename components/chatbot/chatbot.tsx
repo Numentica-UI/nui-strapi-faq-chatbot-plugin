@@ -52,8 +52,8 @@ const ChatBot = ({ strapiUrl, cardRegistry, theme, title }: ChatBotProps) => {
       content: messageText,
       id: Date.now(),
     };
-
     const assistantId = Date.now() + 1;
+
     setMessages((prev) => [
       ...prev,
       userMsg,
@@ -78,7 +78,24 @@ const ChatBot = ({ strapiUrl, cardRegistry, theme, title }: ChatBotProps) => {
       const decoder = new TextDecoder();
       if (!reader) return;
 
-      let accumulatedContent = "";
+      let fullContent = "";
+      let displayedContent = "";
+      let tokenQueue: string[] = [];
+
+      const displayInterval = setInterval(() => {
+        if (tokenQueue.length > 0) {
+          const nextChar = tokenQueue.shift();
+          displayedContent += nextChar;
+
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId
+                ? { ...m, content: displayedContent, loading: false }
+                : m,
+            ),
+          );
+        }
+      }, 30);
 
       while (true) {
         const { value, done } = await reader.read();
@@ -90,29 +107,21 @@ const ChatBot = ({ strapiUrl, cardRegistry, theme, title }: ChatBotProps) => {
         for (const line of lines) {
           if (!line.startsWith("data: ")) continue;
           const jsonStr = line.replace("data: ", "").trim();
-          if (jsonStr === "END") continue;
+          if (jsonStr === "END") {
+            setIsLoading(false);
+            continue;
+          }
 
           try {
             const data = JSON.parse(jsonStr);
             if (data.type === "token") {
-              accumulatedContent += data.value;
-              setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === assistantId
-                    ? { ...m, content: accumulatedContent, loading: false }
-                    : m,
-                ),
-              );
+              const chars = data.value.split("");
+              tokenQueue.push(...chars);
             } else if (data.type === "record") {
               setMessages((prev) =>
                 prev.map((m) =>
                   m.id === assistantId
-                    ? {
-                        ...m,
-                        record: data.record,
-                        content: data.answer || accumulatedContent,
-                        loading: false,
-                      }
+                    ? { ...m, record: data.record, loading: false }
                     : m,
                 ),
               );
@@ -120,10 +129,15 @@ const ChatBot = ({ strapiUrl, cardRegistry, theme, title }: ChatBotProps) => {
           } catch (e) {}
         }
       }
+
+      const checkFinished = setInterval(() => {
+        if (tokenQueue.length === 0) {
+          clearInterval(displayInterval);
+          clearInterval(checkFinished);
+        }
+      }, 100);
     } catch (err: any) {
-      if (err.name !== "AbortError") {
-        console.error("Chat Error:", err);
-      }
+      if (err.name !== "AbortError") console.error("Chat Error:", err);
     } finally {
       setIsLoading(false);
     }
@@ -134,92 +148,104 @@ const ChatBot = ({ strapiUrl, cardRegistry, theme, title }: ChatBotProps) => {
       className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end font-sans"
       style={themeStyles}
     >
-      {!isExpanded && (
-        <button
-          onClick={() => setIsExpanded(true)}
-          className="group relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-white shadow-xl hover:scale-110 transition-all duration-300"
-          style={{
-            background: `linear-gradient(to top right, var(--cb-primary), var(--cb-secondary), var(--cb-accent))`,
-          }}
-        >
-          <ICONS.MessageCircle
-            size={28}
-            className="group-hover:rotate-12 transition-transform"
-          />
-          <span className="absolute top-0 right-0 w-4 h-4 bg-orange-500 border-2 border-white rounded-full animate-pulse"></span>
-        </button>
-      )}
-
-      {isExpanded && (
-        <div className="flex flex-col bg-white border border-white/40 rounded-[2rem] shadow-2xl overflow-hidden animate-in slide-in-from-bottom-8 fade-in duration-500 w-[90vw] sm:w-[450px] h-[70vh] sm:h-[650px] max-h-[800px]">
-          <div className="flex-none z-20 bg-white/60 backdrop-blur-md border-b border-white/20">
-            <ChatHeader title={title} onClose={() => setIsExpanded(false)} />
-          </div>
-
-          <div
-            ref={scrollRef}
-            className="flex-1 overflow-y-auto px-6 py-6 space-y-6 bg-transparent no-scrollbar"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-          >
-            {messages.length === 0 && (
-              <div className="flex flex-col items-center justify-center min-h-full text-center space-y-6 animate-in fade-in duration-1000">
-                <div
-                  className="w-16 h-16 rounded-full flex items-center justify-center text-white mb-2 hover:scale-110 hover:rotate-10 transition-transform"
-                  style={{
-                    background: `linear-gradient(to top right, var(--cb-primary), var(--cb-secondary), var(--cb-accent))`,
-                  }}
-                >
-                  <ICONS.MessageCircle size={32} />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-black">
-                    How can I help you?
-                  </h3>
-                  <p className="text-sm text-gray-500 px-10">
-                    Select a common question below or type your own.
-                  </p>
-                </div>
-                <div className="w-full">
-                  <Suggestions
-                    onSelectQuestion={sendMessage}
-                    strapiUrl={strapiUrl}
-                    variant="floating"
-                  />
-                </div>
-              </div>
-            )}
-
-            {messages.map((msg) => (
-              <MessageBubble
-                key={msg.id}
-                message={msg}
-                cardRegistry={cardRegistry}
-              />
-            ))}
-          </div>
-
-          <div className="flex-none bg-white p-3 sm:p-4 border-t border-white/20">
-            <ChatInput
-              input={input}
-              onInputChange={setInput}
-              onSendMessage={sendMessage}
-              isLoading={isLoading}
-              variant="expanded"
+      {/* Floating Button with Smooth Hide */}
+      <div
+        onClick={() => setIsExpanded(true)}
+        className={`relative w-16 h-16 sm:w-20 h-20 group cursor-pointer transition-all duration-500 ease-in-out
+          ${isExpanded ? "scale-0 opacity-0 pointer-events-none" : "scale-100 opacity-100 hover:scale-110"}`}
+      >
+        <div className="seamless-border relative h-full w-full rounded-full overflow-hidden shadow-2xl">
+          <div className="absolute inset-0 m-auto w-[85%] h-[85%] z-10 rounded-full flex items-center justify-center text-white overflow-hidden">
+            <div
+              className="absolute inset-0"
+              style={{
+                background: `linear-gradient(to top right, var(--cb-primary), var(--cb-secondary))`,
+              }}
             />
-            <div className="text-center mt-2">
-              <span className="text-[10px] text-gray-400 uppercase tracking-widest">
-                Powered by{" "}
-                <a
-                  href="https://numentica-ui.com"
-                  className="text-gray-400 font-semibold transition-colors hover:text-blue-600"
-                >
-                  Numentica-UI
-                </a>
-              </span>
-            </div>
+            <ICONS.MessageCircle
+              size={30}
+              className="relative z-20 group-hover:rotate-12 transition-transform duration-300"
+            />
           </div>
         </div>
-      )}
+      </div>
+
+      {/* Main Chat Window with Friend's Transition Logic */}
+      <div
+        className={`
+          relative flex flex-col bg-white border border-white/40 rounded-[2rem] shadow-2xl overflow-hidden
+          transition-all duration-500 cubic-bezier(0.4, 0, 0.2, 1) origin-bottom-right
+          w-[90vw] sm:w-[450px]
+          ${isExpanded ? "h-[70vh] sm:h-[650px] opacity-100 scale-100 translate-y-0" : "h-0 opacity-0 scale-95 translate-y-10 pointer-events-none"}
+          max-h-[800px]
+        `}
+      >
+        <div className="flex-none z-20 bg-white/60 backdrop-blur-md border-b border-white/20">
+          <ChatHeader title={title} onClose={() => setIsExpanded(false)} />
+        </div>
+
+        <div
+          ref={scrollRef}
+          className="flex-1 overflow-y-auto px-6 py-6 space-y-6 bg-transparent no-scrollbar"
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+        >
+          {messages.length === 0 && (
+            <div className="flex flex-col items-center justify-center min-h-full text-center space-y-6">
+              <div
+                className="w-20 h-20 rounded-full flex items-center justify-center text-white shadow-xl animate-[float_4s_ease-in-out_infinite]"
+                style={{
+                  background: `linear-gradient(to top right, var(--cb-primary), var(--cb-secondary), var(--cb-accent))`,
+                }}
+              >
+                <ICONS.MessageCircle size={40} />
+              </div>
+              <div>
+                <h3 className="text-2xl font-bold text-black tracking-tight">
+                  How can I help you?
+                </h3>
+                <p className="text-sm text-gray-500 px-10">
+                  Select a common question below or type your own.
+                </p>
+              </div>
+              <div className="w-full">
+                <Suggestions
+                  onSelectQuestion={sendMessage}
+                  strapiUrl={strapiUrl}
+                  variant="floating"
+                />
+              </div>
+            </div>
+          )}
+
+          {messages.map((msg) => (
+            <MessageBubble
+              key={msg.id}
+              message={msg}
+              cardRegistry={cardRegistry}
+            />
+          ))}
+        </div>
+
+        <div className="flex-none bg-white p-3 sm:p-4 border-t border-white/20">
+          <ChatInput
+            input={input}
+            onInputChange={setInput}
+            onSendMessage={sendMessage}
+            isLoading={isLoading}
+          />
+          <div className="text-center mt-2">
+            <span className="text-[10px] text-gray-400 uppercase tracking-widest">
+              Powered by{" "}
+              <a
+                href="https://numentica-ui.com"
+                className="text-gray-400 font-semibold transition-colors hover:text-blue-600"
+              >
+                Numentica-UI
+              </a>
+            </span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

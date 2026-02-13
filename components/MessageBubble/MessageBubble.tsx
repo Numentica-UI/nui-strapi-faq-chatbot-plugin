@@ -16,7 +16,6 @@ const MessageBubble = ({
   const getCardComponent = (
     record: CustomRecord,
   ): CardRegistryItem | undefined => {
-    // Added optional chaining and a tighter fallback to prevent split errors
     const collectionId = record?.__collectionUid
       ?.split(".")
       .pop()

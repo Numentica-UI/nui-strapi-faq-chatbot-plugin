@@ -13,7 +13,6 @@ const ChatInput = ({
   const gradient = `linear-gradient(to top right, var(--cb-primary), var(--cb-secondary), var(--cb-accent))`;
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Auto-focus input when the component mounts or loading finishes
   useEffect(() => {
     if (!isLoading) {
       inputRef.current?.focus();
@@ -21,8 +20,6 @@ const ChatInput = ({
   }, [isLoading]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    // Prevent sending if composition is happening (mobile/IME)
-    // or if the message is empty/loading
     if (e.key === "Enter" && !e.nativeEvent.isComposing) {
       if (input.trim() && !isLoading) {
         onSendMessage();

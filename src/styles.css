@@ -1,0 +1,8 @@
+@import "./chatbot/chatbot.css";
+@import "./chatbot/chatMessages.css";
+@import "./chatbot/chatWindow.css";
+@import "./ChatFloatingButton/chatFloatingButton.css";
+@import "./ChatHeader/chatHeader.css";
+@import "./ChatInput/chatInput.css";
+@import "./MessageBubble/messageBubble.css";
+@import "./Suggestions/suggestions.css";

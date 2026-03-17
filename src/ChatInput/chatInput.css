@@ -1,0 +1,136 @@
+.chat-input-outer {
+  padding: 0.75rem 0.95rem 0.6rem;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  background: #FFFFFF;
+}
+
+
+@media (max-width: 639px) {
+  .chat-input-outer {
+    padding: 0.75rem 0.95rem 0.6rem;
+  }
+}
+
+.chat-input-wrap {
+  position: relative;
+  width: 100%;
+  max-width: none;
+}
+
+@keyframes chat-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.chat-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.chat-input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #F9FAFB;
+  border-radius: 9999px;
+  border: 1.5px solid #E5E7EB;
+  box-shadow: none;
+  width: 100%;
+  min-height: 2.7rem;
+}
+
+.chat-input-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.15rem 1.1rem;
+}
+
+.chat-input-field {
+  flex: 1;
+  font-size: 1rem;
+  outline: none;
+  padding: 0.52rem 0;
+  color: #000000;
+  background: transparent;
+  border: none;
+}
+
+.chat-input-container:focus-within {
+  border-color: #3B82F6;
+}
+
+.chat-input-field::placeholder {
+  color: #8B909B;
+}
+
+.chat-input-send-btn {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.65rem;
+  width: 2.65rem;
+  min-height: 2.65rem;
+  min-width: 2.65rem;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  border: none;
+  color: white;
+  box-shadow: none;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+@media (max-width: 639px) {
+  .chat-input-send-btn {
+    height: 2.55rem;
+    width: 2.55rem;
+    min-height: 2.55rem;
+    min-width: 2.55rem;
+  }
+}
+
+.chat-input-send-btn:active {
+  transform: scale(0.9);
+}
+
+.chat-input-send-btn:enabled:hover {
+  transform: scale(1.03);
+}
+
+.chat-input-send-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.chat-input-spinner {
+  height: 1.25rem;
+  width: 1.25rem;
+  border-radius: 9999px;
+  border: 2px solid white;
+  border-top-color: transparent;
+  animation: chat-spin 1s linear infinite;
+}
+
+@keyframes chat-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.chat-input-send-icon {
+  height: 1.3rem;
+  width: 1.3rem;
+}

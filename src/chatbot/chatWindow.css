@@ -1,0 +1,140 @@
+.chat-window {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  background: #d8dce2;
+  border-radius: 1rem;
+  box-shadow: 0 18px 45px -16px rgba(15, 23, 42, 0.5);
+  overflow: hidden;
+  transform-origin: bottom right;
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  bottom: 1.25rem;
+  right: 1.25rem;
+  top: auto;
+  z-index: 40;
+  width: 85vw;
+  max-height: 80vh;
+}
+
+
+
+@media (max-width: 359px) {
+  .chat-window {
+    width: 80vw;
+    bottom: 0.5rem;
+    right: 0.5rem;
+    border-radius: 1.5rem;
+    max-height: 70vh;
+  }
+}
+
+@media (min-width: 360px) and (max-width: 639px) {
+  .chat-window {
+    width: 90vw;
+    max-height: 75vh;
+  }
+}
+
+@media (min-width: 640px) {
+  .chat-window {
+    width: 400px;
+    max-height: 600px;
+  }
+}
+
+@media (min-width: 768px) {
+  .chat-window {
+    width: 420px;
+    max-height: 620px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .chat-window {
+    width: 450px;
+    max-height: 650px;
+  }
+}
+
+.chat-window-open {
+  height: 65vh;
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  pointer-events: auto;
+}
+
+@media (min-width: 640px) {
+  .chat-window-open {
+    height: 560px;
+  }
+}
+
+@media (min-width: 768px) {
+  .chat-window-open {
+    height: 580px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .chat-window-open {
+    height: 600px;
+  }
+}
+
+.chat-window-closed {
+  height: 0;
+  opacity: 0;
+  transform: scale(0.95) translateY(2.5rem); 
+  pointer-events: none;
+}
+
+.chat-window-header {
+  flex: none;
+  z-index: 20;
+  background: linear-gradient(135deg, #2450a0 0%, #1b3f87 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.chat-window-footer {
+  flex: none;
+  background: #ffffff;
+  padding: 0;
+  border-top: 1px solid #d4d8e0;
+}
+
+@media (min-width: 640px) {
+  .chat-window-footer {
+    padding: 0;
+  }
+}
+
+.chat-window-suggestions {
+  border-bottom: 1px solid #d4d8e0;
+  padding: 0.5rem 0 0;
+  background: #f1f5fb;
+}
+
+.chat-window-powered {
+  text-align: center;
+  margin-top: 0;
+  padding: 0.1rem 1rem 0.45rem;
+  border-top: 1px solid #e2e5ea;
+  background: #ffffff;
+}
+
+.chat-powered-text {
+  font-size: 12px;
+  color: #9da5b5;
+  letter-spacing: 0.01em;
+}
+
+.chat-powered-link {
+  color: #9ca3af;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.chat-powered-link:hover {
+  color: #2563eb; 
+}

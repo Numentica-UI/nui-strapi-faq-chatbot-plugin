@@ -1,0 +1,106 @@
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: transparent;
+}
+
+.chat-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.chat-header-logo {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+}
+
+.chat-header-logo-placeholder {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 9999px;
+  background: rgba(89, 160, 255, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: #f8fbff;
+}
+
+.chat-header-bot-icon {
+  color: #f8fbff;
+}
+
+.chat-header-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.chat-header-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.chat-header-title {
+  font-weight: 700;
+  color: #f5f9ff;
+  font-size: 1.03rem;
+  line-height: 1.1;
+}
+
+.chat-header-badge {
+  font-size: 0.74rem;
+  line-height: 1;
+  color: #d8e8ff;
+  padding: 0.19rem 0.5rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.chat-header-status {
+  display: flex;
+  align-items: center;
+  gap: 0.33rem;
+  font-size: 0.84rem;
+  color: #b7c8e9;
+}
+
+.chat-header-status-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background: #22d56f;
+  flex: none;
+}
+
+.chat-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.chat-header-close-btn {
+  padding: 0.375rem;
+  border-radius: 9999px;
+  color: #d2def4;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.chat-header-close-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
